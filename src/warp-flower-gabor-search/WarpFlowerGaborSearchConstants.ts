@@ -8,7 +8,7 @@ export const QUIT_LABEL = "やめる";
 export const FIXATION_DIAMETER_CSS_PX = 8;
 export const RANDOM_MODE_NOTICE = "🎲 ランダム中：見る画面ごとに設定が変わります";
 export const CURSOR_HIDE_AFTER_MS = 2000;
-export const WARP_CHANT_MESSAGE = "『目さん、いつもありがとう』と となえながら、赤い 中心を 見ましょう。";
+export const WARP_CHANT_MESSAGE = "おまじないのフレーズ『私のお目目さん、いつもありがとう』と唱えながら、赤い点を見つめましょう。";
 /**
  * このモード専用の「まん中のもようの速さ」の範囲(revision4)。宇宙ワープ本体の
  * `WARP_GABOR_MATCH_SETTING_RANGES.layerASpeedScale`(0.6〜1.0)は変更しない。
