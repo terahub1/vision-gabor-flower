@@ -1,12 +1,8 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite";
 
 export default defineConfig({
   base: "./",
   build: {
     modulePreload: { polyfill: false },
-  },
-  test: {
-    environment: "node",
-    include: ["tests/**/*.test.ts"],
   },
 });

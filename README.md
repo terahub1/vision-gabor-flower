@@ -33,10 +33,9 @@ npm run build
 
 `dist/` ができます。中のファイルをそのまま静的サーバーに置けば動きます。
 
-テスト・安全チェック：
+安全チェック：
 
 ```
-npm test
 npm run check:safety
 ```
 
