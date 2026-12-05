@@ -33,7 +33,7 @@ export function openWarpFlowerGaborSearch(home: HTMLElement, options: { videoMod
     #mirutore-warp-flower-gabor-search button:focus-visible{outline:3px solid #7ecbff;outline-offset:3px}
     #mirutore-warp-flower-gabor-search .wfgs-slot{position:absolute;inset:0}
     #mirutore-warp-flower-gabor-search .wfgs-stop{position:fixed;right:16px;bottom:16px;z-index:40}
-    #mirutore-warp-flower-gabor-search .fgs2-stage footer .row.controls{padding-right:104px}
+    #mirutore-warp-flower-gabor-search .fgs2-stage footer .row.controls{padding-right:180px}
     #mirutore-warp-flower-gabor-search .wfgs-bgm{position:fixed;top:8px;left:8px;z-index:40;min-height:44px;padding:0 12px;font-size:14px}
     #mirutore-warp-flower-gabor-search .wfgs-bgm[hidden]{display:none}
     #mirutore-warp-flower-gabor-search .wfgs-pause{position:fixed;inset:0;z-index:50;background:rgba(11,12,16,.85);display:flex;align-items:center;justify-content:center;padding:16px}

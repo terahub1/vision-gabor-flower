@@ -58,7 +58,7 @@ const STYLE = `
 .fgs2-stage canvas{display:block;width:100%;height:100%;touch-action:none}
 .fgs2-stage footer{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 12px 10px;min-height:76px;flex:0 0 auto}
 .fgs2-stage .row{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
-.fgs2-stage button{min-height:48px;padding:0 12px;border:1px solid #2A2F3A;border-radius:8px;background:transparent;color:#DDE4F2;font:14px system-ui;cursor:pointer}
+.fgs2-stage button{flex:0 0 auto;min-width:0;min-height:48px;padding:0 12px;border:1px solid #2A2F3A;border-radius:8px;background:transparent;color:#DDE4F2;font:14px system-ui;font-weight:400;cursor:pointer}
 .fgs2-stage button[aria-pressed="true"]{border-color:#59627A;color:#DDE4F2}
 .fgs2-stage .settings button{color:#8A93A6}
 .fgs2-stage .pad{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #59627A;border-radius:50%;background:rgba(255,255,255,0.04);color:#8A93A6;touch-action:none;z-index:2;transition:opacity .2s ease}
@@ -189,15 +189,15 @@ export function createFlowerGaborSearch2Stage(options: FlowerGaborSearch2StageOp
   }
   function syncPauseButton(): void {
     const isPaused = motion ? motion.flower.paused : false;
-    pause.textContent = isPaused ? "うごかす" : "とめる";
+    pause.textContent = isPaused ? "動かす" : "止める";
     pause.setAttribute("aria-pressed", String(isPaused));
   }
-  const pause = createButton("とめる", () => {
+  const pause = createButton("止める", () => {
     if (!motion) return;
     motion = { ...motion, flower: { ...motion.flower, paused: !motion.flower.paused } };
     syncPauseButton();
   });
-  const reset = createButton("もとにもどす", () => { if (phase === "feedback") return; resetAt = 0; });
+  const reset = createButton("元に戻す", () => { if (phase === "feedback") return; resetAt = 0; });
   controls.append(pause, reset);
   let settingsButton: HTMLButtonElement | undefined;
   let latitudeButtons: Map<Choice<number>, HTMLButtonElement> | undefined;
