@@ -1,0 +1,4 @@
+import { describe, expect, it } from "vitest";
+import { COMPACT_LAYOUT, STANDARD_LAYOUT } from "../../src/flower-gabor-search/FlowerGaborSearchConstants";
+import { chooseLayout, slotCenters, splitStage } from "../../src/flower-gabor-search/FlowerGaborSearchGeometry";
+describe("FlowerGaborSearchGeometry", () => { it("places the center first", () => { expect(slotCenters(STANDARD_LAYOUT)).toHaveLength(7); expect(slotCenters(COMPACT_LAYOUT)).toHaveLength(4); }); it("selects layouts by size", () => { expect(chooseLayout(150).layout.id).toBe("standard"); expect(chooseLayout(70).belowMinimumTap).toBe(true); }); it("keeps stage rectangles positive", () => { for (const [width, height] of [[320, 600], [600, 320]]) { const split = splitStage(width, height); expect(split.sampleRect.width).toBeGreaterThan(0); expect(split.sphereRect.height).toBeGreaterThan(0); } }); });

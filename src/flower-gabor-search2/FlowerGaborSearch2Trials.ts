@@ -1,0 +1,23 @@
+import { TRIALS_PER_SESSION } from "../flower-gabor-search/FlowerGaborSearchConstants";
+import { facing, surfaceOrientationForScreen } from "../flower-gabor-search/FlowerGaborSearchGeometry";
+import { gaborFrame, type GaborFrame } from "../flower-gabor/FlowerGaborPatch";
+import { normalize, type Vector3 } from "../flower-vision/FlowerVisionGeometry";
+import { CAMERA_DISTANCE } from "../flower-vision/FlowerVisionConstants";
+import { rotatePoint } from "../flower-vision/FlowerVisionRenderer";
+import { CANDIDATE_COUNT, CANDIDATE_SIGMA_DEG, ORIENTATIONS_DEG, SAMPLE_FOLLOW_MIN_MU, SAMPLE_FOLLOW_TIME_CONSTANT_S, STRIPE_PATTERNS, type Pose } from "./FlowerGaborSearch2Constants";
+import { candidateCenters, startPose } from "./FlowerGaborSearch2Grid";
+import type { ResolvedSearch2Settings } from "./FlowerGaborSearch2Settings";
+export type RandomSource = () => number;
+export interface Search2Session { trialNumber: number; targetPositions: number[]; correctCount: number; }
+export interface Search2Candidate { slot: number; center: Vector3; frame: GaborFrame; pattern: (typeof STRIPE_PATTERNS)[number]; screenOrientationDeg: number; orientationDeg: number; }
+export interface Search2Trial { latitudeDeg: number; speedMultiplier: number; frequency: number; startPose: Pose; correctSlot: number; candidates: Search2Candidate[]; }
+const shuffle=<T,>(v:readonly T[],r:RandomSource):T[]=>{const c=[...v];for(let i=c.length-1;i>0;i-=1){const j=Math.floor(r()*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c;};
+export function createSearch2Session(random:RandomSource=Math.random):Search2Session{const positions:number[]=[];while(positions.length<TRIALS_PER_SESSION)positions.push(...shuffle(Array.from({length:CANDIDATE_COUNT},(_,i)=>i),random));return{trialNumber:0,targetPositions:positions.slice(0,TRIALS_PER_SESSION),correctCount:0};}
+export function nextSearch2Trial(session:Search2Session,resolved:ResolvedSearch2Settings,random:RandomSource=Math.random):Search2Trial{const pose=startPose(resolved.latitudeDeg),correctSlot=session.targetPositions[session.trialNumber],correctPattern=STRIPE_PATTERNS[Math.floor(random()*STRIPE_PATTERNS.length)],correctOrientation=ORIENTATIONS_DEG[Math.floor(random()*ORIENTATIONS_DEG.length)],others=shuffle(STRIPE_PATTERNS.filter(p=>p.id!==correctPattern.id).flatMap(pattern=>ORIENTATIONS_DEG.map(screenOrientationDeg=>({pattern,screenOrientationDeg}))),random).slice(0,CANDIDATE_COUNT-1), centers=candidateCenters(resolved.latitudeDeg);let other=0;const candidates=centers.map((center,slot)=>{const frame=gaborFrame(center), choice=slot===correctSlot?{pattern:correctPattern,screenOrientationDeg:correctOrientation}:others[other++];return{slot,center,frame,pattern:choice.pattern,screenOrientationDeg:choice.screenOrientationDeg,orientationDeg:surfaceOrientationForScreen(center,frame,pose,choice.screenOrientationDeg)};});return{latitudeDeg:resolved.latitudeDeg,speedMultiplier:resolved.speedMultiplier,frequency:resolved.frequency,startPose:pose,correctSlot,candidates};}
+export const answerSearch2=(s:Search2Session,correct=false):Search2Session=>({...s,trialNumber:Math.min(TRIALS_PER_SESSION,s.trialNumber+1),correctCount:s.correctCount+(correct?1:0)});
+const normalize180=(v:number)=>((v%180)+180)%180; const add=(a:Vector3,b:Vector3):Vector3=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];const scale=(a:Vector3,n:number):Vector3=>[a[0]*n,a[1]*n,a[2]*n];
+const project=(p:Vector3,pose:Pose):readonly[number,number]=>{const r=rotatePoint(p,pose),f=CAMERA_DISTANCE/(CAMERA_DISTANCE-r[2]);return[r[0]*f,r[1]*f];};
+export function screenOrientationAt(center:Vector3,frame:GaborFrame,pose:Pose,surfaceOrientationDeg:number):number{const a=(surfaceOrientationDeg+90)*Math.PI/180,h=.00001,t=normalize(add(scale(frame.east,Math.cos(a)),scale(frame.north,Math.sin(a)))),base=project(center,pose),point=project(normalize(add(scale(center,Math.cos(h)),scale(t,Math.sin(h)))),pose);return normalize180(Math.atan2(point[1]-base[1],point[0]-base[0])*180/Math.PI-90);}
+export function followSampleOrientation(current:number,target:number,mu:number,dt:number):number{if(mu<SAMPLE_FOLLOW_MIN_MU)return current;const d=((target-current+90)%180+180)%180-90;if(Math.abs(d)<.05)return normalize180(target);return normalize180(current+d*(1-Math.exp(-Math.max(0,dt)/SAMPLE_FOLLOW_TIME_CONSTANT_S)));}
+export function currentSampleOrientation(trial:Search2Trial,pose:Pose):{orientation:number;facing:number}{const c=trial.candidates[trial.correctSlot];return{orientation:screenOrientationAt(c.center,c.frame,pose,c.orientationDeg),facing:facing(c.center,pose)};}
+export const candidateWavelengthDeg=(candidate:Search2Candidate)=>candidate.pattern.wavelengthSigmas*CANDIDATE_SIGMA_DEG;
